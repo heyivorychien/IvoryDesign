@@ -1253,3 +1253,26 @@ button.selected-project-link {cursor:pointer;}
   font-size:var(--type-body-md-size);
  }
 }
+
+.portfolio-ink-pointer {
+ display:none;
+ position:fixed;
+ inset:0;
+ width:100%;
+ height:100%;
+ z-index:110;
+ pointer-events:none;
+ opacity:0;
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .portfolio-ink-pointer {display:block;transition:opacity 120ms ease-out;}
+ .portfolio-ink-pointer[data-visible] {opacity:1;}
+ body:has(>.portfolio-ink-pointer[data-visible]),
+ body:has(>.portfolio-ink-pointer[data-visible]) .portfolio-story * {
+  cursor:none!important;
+ }
+}
+
+body:not(:has(:is(.case-cursor,.about-cursor-hint)[data-visible="true"])) .portfolio-cursor-bridge {
+ display:none;
+}

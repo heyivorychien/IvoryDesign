@@ -9,6 +9,7 @@ import '@fontsource-variable/manrope';
 import '@fontsource-variable/geist';
 import PortfolioWordmark,{WORDMARK_DOTS,WORDMARK_WIDTH,WORDMARK_HEIGHT,STACKED_WORDMARK_WIDTH,STACKED_WORDMARK_HEIGHT,SECOND_LINE_X,SECOND_LINE_Y} from './PortfolioWordmark';
 import SelectedWork from './SelectedWork';
+import InkPointer from './InkPointer';
 import portfolioTokens from '../portfolio-components/tokens.json';
 import {TopNav,Icon,HoverText} from 'ivory-portfolio-components';
 import './seesaw.css';
@@ -16,6 +17,33 @@ import './portfolio-ui.css';
 import WeWaveCaseStudy from './WeWaveCaseStudy';
 
 gsap.registerPlugin(useGSAP,ScrollTrigger,ScrollSmoother);
+
+const LETTER_CONTACTS=[
+ {x:55.85,y:61.64},
+ {x:402.83,y:61.64},
+ {x:493.52,y:61.64},
+ {x:833.56,y:0,secondLine:true},
+];
+const LETTER_HOPS=[
+ {end:.12,height:55},{end:.29,height:89},{end:.43,height:65},
+ {end:.64,height:106},{end:.81,height:67},{end:.93,height:36},{end:1,height:12},
+];
+const arc=phase=>4*phase*(1-phase);
+const impact=(progress,at,width)=>Math.max(0,1-Math.abs(progress-at)/width);
+
+function sampleLetterHops(progress,points){
+ const index=LETTER_HOPS.findIndex(hop=>progress<hop.end);
+ const hop=LETTER_HOPS[index];
+ const startTime=LETTER_HOPS[index-1]?.end??0;
+ const phase=(progress-startTime)/(hop.end-startTime);
+ const from=points[index],to=points[index+1];
+ const x=gsap.utils.interpolate(from.x,to.x,phase);
+ const contactY=gsap.utils.interpolate(from.y,to.y,phase);
+ const squash=index?impact(progress,startTime,.013):0;
+ const stretch=1+.06*Math.sin(phase*Math.PI)-.23*squash-.2*impact(progress,hop.end,.012);
+ return {x,y:contactY-arc(phase)*hop.height,stretch};
+}
+
 const portfolioTypeStyles=Object.fromEntries([
  'display-hero','display-hero-mobile','headline-lg-mobile','headline-md-mobile','headline-sm',
  'body-lg','body-md','body-sm','label-sm',
@@ -424,54 +452,84 @@ export default function SeesawOpening(){
   const markSvg=mark.querySelector('svg');
   const stacked=matchMedia('(max-width:767px)');
   const dotButtons=mark.querySelectorAll('.wordmark-ball-trigger');
-  const reveal={progress:0,stack:0};
+  const landingDots=WORDMARK_DOTS.map(({id})=>$('#'+id));
+  const [liquidDot,splitOrigin]=markSvg.querySelectorAll('.portfolio-dot-entrance > *');
+  const jumps=WORDMARK_DOTS.map(()=>({progress:0}));
   const chien=$('#wordmark-chien');
-  let previousStack=-1;
   function measure(){
-   const w=stage.clientWidth,h=stage.clientHeight,width=mark.offsetWidth;
-   layout={w,h,width,left:mark.offsetLeft,top:mark.offsetTop,small:Math.min(264,w-48,width)};
-   previousStack=-1;
+   const isStacked=stacked.matches;
+   const units=isStacked?STACKED_WORDMARK_WIDTH:WORDMARK_WIDTH;
+   const unitsHigh=isStacked?STACKED_WORDMARK_HEIGHT:WORDMARK_HEIGHT;
+   markSvg.setAttribute('viewBox',`0 0 ${units} ${unitsHigh}`);
+   mark.style.aspectRatio=`${units} / ${unitsHigh}`;
+   chien.setAttribute('transform',isStacked?`translate(${SECOND_LINE_X} ${SECOND_LINE_Y})`:'');
+   const anchors=WORDMARK_DOTS.map((dot,index)=>{
+    const x=dot.x+(isStacked&&index>0?SECOND_LINE_X:0);
+    const y=dot.y+(isStacked&&index>0?SECOND_LINE_Y:0);
+    dotButtons[index].style.left=`${x/units*100}%`;
+    dotButtons[index].style.top=`${y/unitsHigh*100}%`;
+    return {x,y};
+   });
+   const scale=mark.offsetWidth/units;
+   const letterContacts=LETTER_CONTACTS.map(letter=>({
+    x:letter.x+(isStacked&&letter.secondLine?SECOND_LINE_X:0),
+    y:letter.y-16.75+(isStacked&&letter.secondLine?SECOND_LINE_Y:0),
+   }));
+   const letterHops=[anchors[0],...letterContacts,anchors[1],anchors[1],anchors[1]];
+   layout={anchors,letterHops,top:(20-mark.offsetTop)/scale};
   }
   function render(){
-   if(!layout)return;
-   const {w,h,width,left,top,small}=layout;
-   const stack=stacked.matches?reveal.stack:0;
-   const units=gsap.utils.interpolate(WORDMARK_WIDTH,STACKED_WORDMARK_WIDTH,stack);
-   const unitsHigh=gsap.utils.interpolate(WORDMARK_HEIGHT,STACKED_WORDMARK_HEIGHT,stack);
-   const height=width*unitsHigh/units;
-   if(stack!==previousStack){
-    previousStack=stack;
-    markSvg.setAttribute('viewBox',`0 0 ${units} ${unitsHigh}`);
-    mark.style.aspectRatio=`${units} / ${unitsHigh}`;
-    chien.setAttribute('transform',`translate(${SECOND_LINE_X*stack} ${SECOND_LINE_Y*stack})`);
-    WORDMARK_DOTS.forEach((dot,index)=>{
-     const x=index===0?0:SECOND_LINE_X;
-     const y=index===0?0:SECOND_LINE_Y;
-     dotButtons[index].style.left=`${(dot.x+x*stack)/units*100}%`;
-     dotButtons[index].style.top=`${(dot.y+y*stack)/unitsHigh*100}%`;
-    });
+   const current=jumps.findIndex(({progress})=>progress<1);
+   landingDots.forEach((dot,index)=>{
+    const landed=jumps[index].progress===1;
+    dot.style.opacity=landed?'1':'0';
+    dotButtons[index].disabled=!landed;
+   });
+   liquidDot.style.opacity=current<0?'0':'1';
+   splitOrigin.style.opacity='0';
+   if(current<0)return;
+   const progress=jumps[current].progress;
+   const end=layout.anchors[current];
+   const start=current===0?{x:end.x,y:layout.top}:layout.anchors[current-1];
+   let pose;
+   if(current===1){
+    pose=sampleLetterHops(progress,layout.letterHops);
+   }else{
+    const firstImpact=current===0?.56:.67;
+    const secondImpact=current===0?.82:.9;
+    const flight=Math.min(progress/firstImpact,1);
+    const distance=progress<firstImpact
+     ?flight*.8
+     :progress<secondImpact
+      ?.8+(progress-firstImpact)/(secondImpact-firstImpact)*.17
+      :.97+(progress-secondImpact)/(1-secondImpact)*.03;
+    const floorY=gsap.utils.interpolate(start.y,end.y,distance);
+    const height=current===0
+     ?(end.y-start.y)*(1-flight*flight)
+     :arc(flight)*82;
+    const rebound=progress<firstImpact?0:progress<secondImpact
+     ?arc((progress-firstImpact)/(secondImpact-firstImpact))*(current===0?84:25)
+     :arc((progress-secondImpact)/(1-secondImpact))*(current===0?27:5);
+    const stretch=1+.08*Math.sin(flight*Math.PI)-.26*impact(progress,firstImpact,.028)-.16*impact(progress,secondImpact,.025);
+    pose={x:gsap.utils.interpolate(start.x,end.x,distance),y:(current===0?end.y:floorY)-height-rebound,stretch};
    }
-   const progress=reveal.progress;
-   const scale=gsap.utils.interpolate(small/width,1,progress);
-   const centerX=gsap.utils.interpolate(w/2,left,progress);
-   const centerY=gsap.utils.interpolate(h/2,top+height/2,progress);
-   mark.style.transform=progress===1?'':`translate(${centerX-left}px,${centerY-top-height/2}px) scale(${scale})`;
+   liquidDot.setAttribute('cx',pose.x);
+   liquidDot.setAttribute('cy',pose.y-(pose.stretch-1)*16.75);
+   liquidDot.setAttribute('rx',16.75/Math.sqrt(pose.stretch));
+   liquidDot.setAttribute('ry',16.75*pose.stretch);
+   if(current>0&&progress<(current===1?.055:.2)){
+    splitOrigin.setAttribute('cx',start.x);
+    splitOrigin.setAttribute('cy',start.y);
+    splitOrigin.style.opacity='1';
+   }
   }
   measure();
-  gsap.set(['#home-stage',homeButton],{autoAlpha:0});
+  gsap.set(['#home-stage',homeButton],{autoAlpha:1});
   intro=gsap.timeline({paused:true,onUpdate:render,onComplete:()=>setIntroReady(true)});
-  intro.to('#home-stage',{autoAlpha:1,duration:.24},0)
-   .to(reveal,{progress:1,duration:.79,ease:'power3.inOut'},0)
-   .to(reveal,{stack:1,duration:.69,ease:'power3.inOut'},.1)
-   .to(homeButton,{autoAlpha:1,duration:.28},.51);
-  WORDMARK_DOTS.forEach(({id},index)=>{
-   intro.to($('#'+id),{keyframes:[
-    {y:-46,duration:.2,ease:'power2.out'},
-    {y:0,duration:.18,ease:'power2.in'},
-    {y:-12,duration:.09,ease:'power2.out'},
-    {y:0,duration:.09,ease:'power2.in'},
-   ]},.28+index*.13);
-  });
+  intro.to(jumps[0],{progress:1,duration:1.13,ease:'none'},0)
+   .to(jumps[1],{progress:1,duration:2.5,ease:'none'},'+=.09')
+   .to(jumps[2],{progress:1,duration:1,ease:'none'},'+=.12')
+   .call(()=>setIntroReady(true),[],.3);
   const duration=intro.duration();
   render();
   const finishHome=()=>{intro.pause(duration);paused=false;render();setIntroReady(true);};
@@ -499,7 +557,7 @@ export default function SeesawOpening(){
    home:()=>{flushSync(()=>setWork(false));goHome();},
    work:page=>{if(page){transitionPage(()=>setWork(page));return;}flushSync(()=>setWork(false));goToWork(true);},
    bounce:contextSafe(id=>{
-    const dot=$('#'+id);if(!dot||reduce.matches)return;
+    const dot=$('#'+id);if(!dot||dot.style.opacity!=='1'||reduce.matches)return;
     // Finish each hop before accepting another click; native transforms avoid
     // rewriting the SVG geometry on every animation frame.
     if(dot.getAnimations().some(animation=>animation.playState==='running'))return;
@@ -531,7 +589,7 @@ export default function SeesawOpening(){
   const onScroll=contextSafe(()=>{if(window.scrollY>0&&!frozen&&intro.time()<duration)finishHome();});
   window.addEventListener('scroll',onScroll,{passive:true});
   if(document.readyState==='complete')ready();else window.addEventListener('load',ready,{once:true});
-  const onResize=()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{if(disposed)return;const t=intro.time(),p=intro.paused();measure();intro.invalidate().time(t,true).paused(p);render();});};
+  const onResize=()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{if(disposed)return;measure();render();});};
   window.addEventListener('resize',onResize);
   const visibility=()=>{if(document.hidden)intro.pause();else if(!paused&&!frozen&&!reduce.matches&&intro.time()<duration)intro.resume();};
   document.addEventListener('visibilitychange',visibility);
@@ -550,6 +608,7 @@ export default function SeesawOpening(){
       ],{duration:360});
      };
  return <div ref={scope} style={portfolioTypeStyles} className={'portfolio-story'+(work?' showing-work':'')}>
+  <InkPointer/>
   {!work&&createPortal(<DotField/>,document.body)}
   {changingPage&&<div className="page-transition-loader" role="status" aria-label="Changing page"><span className="sr-only">Changing page</span><div className="preload-dots">{[0,1,2].map(index=><span key={index} aria-hidden="true" style={{animationDelay:`${-.3+index*.15}s`}}/>)}</div></div>}
   <a className="portfolio-skip" href="#home-stage" onClick={event=>{event.preventDefault();actions.current?.home()}}>Skip to content</a>
@@ -570,7 +629,7 @@ export default function SeesawOpening(){
     {introReady&&<HomeIntro/>}
     <div id="wordmark-wrap">
      <PortfolioWordmark animated onLetterEnter={animateLetter} theme={theme}/>
-     {WORDMARK_DOTS.map(dot=><button key={dot.id} className="wordmark-ball-trigger" data-dot={dot.id} type="button" disabled={!introReady} aria-label={'Bounce the '+dot.label+' orange ball'} onClick={()=>actions.current?.bounce(dot.id)}/>)}
+     {WORDMARK_DOTS.map(dot=><button key={dot.id} className="wordmark-ball-trigger" data-dot={dot.id} type="button" disabled aria-label={'Bounce the '+dot.label+' orange ball'} onClick={()=>actions.current?.bounce(dot.id)}/>)}
     </div>
    </section>
    </div>

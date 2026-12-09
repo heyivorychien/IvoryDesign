@@ -1,4 +1,5 @@
 import React from 'react';
+import LiquidDotFilter from './LiquidDotFilter';
 
 export const WORDMARK_WIDTH=1402;
 export const WORDMARK_HEIGHT=308.214;
@@ -48,10 +49,15 @@ export default function PortfolioWordmark({animated=false,onLetterEnter,theme}){
     <feFlood floodColor="var(--accent)" result="accent"/>
     <feComposite in="accent" in2="SourceAlpha" operator="in"/>
    </filter>
+   <LiquidDotFilter id="wordmark-dot-merge" blur={5}/>
   </defs>}
   <g id={animated?'wordmark-ivory':undefined}>{letters(firstLine)}{dots(0)}</g>
   <g id={animated?'wordmark-chien':undefined}>{letters(secondLine)}{dots(1)}
    <circle id={animated?WORDMARK_DOTS[2].id:undefined} className="portfolio-mark-period" cx={WORDMARK_DOTS[2].x} cy={WORDMARK_DOTS[2].y} r="16" fill="var(--accent)"/>
   </g>
+  {animated&&<g className="portfolio-dot-entrance" filter="url(#wordmark-dot-merge)" fill="var(--accent)" pointerEvents="none">
+   <ellipse rx="17" ry="17"/>
+   <circle className="portfolio-dot-split-origin" r="17"/>
+  </g>}
  </svg>;
 }
