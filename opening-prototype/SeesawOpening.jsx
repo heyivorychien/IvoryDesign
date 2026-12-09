@@ -130,9 +130,9 @@ function DotField(){
 }
 
 const HOME_BIO_LINES=[
- 'I get up to speed quickly and help teams',
- 'turn complex problems into products they',
- 'can ship.'
+ 'I design 0-to-1 products: from undefined',
+ 'scope to a spec, from screenshots to a',
+ 'system, from one listing to a business.'
 ];
 const wordDelay=index=>({'--word-delay':index*110+'ms'});
 
@@ -265,14 +265,14 @@ function AboutDrawer({dialogRef,onClose}){
   <div className="about-drawer-inner">
    <div className="about-drawer-heading">
     <button type="button" className="about-close" aria-label="Close About" autoFocus onPointerEnter={moveCloseHint} onPointerMove={moveCloseHint} onPointerLeave={hideCloseHint} onClick={()=>dialogRef.current.close()}><Icon name="close" size={48}/></button>
-    <h2 id="about-title">Hi there, I’m Ivory.</h2>
+    <h2 id="about-title">Hi, I'm Ivory.</h2>
    </div>
    <div className="about-copy">
-    <p>Originally from Taipei, Taiwan, I’m now based in the San Francisco Bay Area. I’m a product designer, creator, and someone who lives by one simple belief: <strong>If I set my mind to something, I’ll find a way to make it happen.</strong></p>
-    <p>My journey hasn’t exactly followed a straight line. I’ve gone from graphic design <strong>to building my own business, teaching myself UI/UX, and helping bring 0-to-1 products to life.</strong> Somewhere along the way, I even became a <strong>NASM certified personal trainer</strong>, simply because I wanted to challenge myself.</p>
-    <p>More recently, I took time away from my career to become a full-time mom. But <strong>my curiosity never took a break</strong>. I’ve been exploring AI-assisted coding, <strong>learning new tools</strong>, and <strong>building this very portfolio from scratch</strong>.</p>
-    <p>I love figuring things out, learning by doing, and turning ideas into something real. I’m comfortable <strong>making decisions</strong>, adapting when things change, and <strong>taking ownership from start to finish</strong>.</p>
-    <p>Now, I’m excited to bring that energy into my next chapter in product design.</p>
+    <p>I'm a product designer based in the San Francisco Bay Area, originally from Taipei, Taiwan.</p>
+    <p>My path wasn't a straight line: graphic design, then building my own business, teaching myself UI/UX, and helping bring 0-to-1 products to life. Somewhere along the way I even became a NASM-certified trainer, because I like a hard challenge.</p>
+    <p>I believe that if I set my mind to something, I'll find a way to make it happen. The work here is the evidence: an undefined fintech idea turned into a product spec and design system, a first design system built from screenshots, and a solo planner business with $175K+ in sales and 22,615 orders.</p>
+    <p>I took time away to be a full-time mom. My curiosity didn't. I kept learning, explored AI-assisted coding, and designed and built this portfolio with Figma and Codex, reviewing every AI-assisted decision myself.</p>
+    <p>Now I'm looking for my next product design role, where I can own work end to end, from the unclear beginning to the thing that ships.</p>
    </div>
    <div className="about-contact"><p>Open to collaboration and opportunity.</p>
     <button type="button" onPointerEnter={event=>{setCopied(false);moveEmailHint(event);}} onPointerMove={moveEmailHint} onPointerLeave={hideEmailHint} onClick={copyEmail} aria-label={'Copy email address: '+email}><HoverText>{email}</HoverText></button>
@@ -379,6 +379,7 @@ export default function SeesawOpening(){
 
 
  useMagneticLabels(scope);
+ const selectedWorkHint=useRef(null);
  const workCursor=useRef(null),smoothWrapper=useRef(null),smoothContent=useRef(null),smoother=useRef(null);
  const [introReady,setIntroReady]=useState(false);
  const [changingPage,setChangingPage]=useState(false);
@@ -634,7 +635,10 @@ export default function SeesawOpening(){
    </section>
    </div>
    <section id="work" className="selected-work-section" aria-labelledby="selected-work-title">
-    <h2 id="selected-work-title" tabIndex="-1">Selected Work</h2>
+    <h2 id="selected-work-title" tabIndex="-1"
+     onPointerMove={event=>moveCursorHint(event,selectedWorkHint.current)}
+     onPointerLeave={()=>hideCursorHint(selectedWorkHint.current)}>Selected Work</h2>
+    {createPortal(<span ref={selectedWorkHint} className="about-cursor-hint selected-work-hint" aria-hidden="true">I'll suggest a case study to start with.</span>,document.body)}
     <SelectedWork onOpen={page=>actions.current?.work(page)} cursorRef={workCursor}
      onPointerMove={event=>moveCursorHint(event,workCursor.current)} onPointerLeave={()=>hideCursorHint(workCursor.current)}/>
    </section>

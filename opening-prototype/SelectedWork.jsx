@@ -3,12 +3,12 @@ import {createPortal} from 'react-dom';
 import {HoverText} from 'ivory-portfolio-components';
 
 const categories = [
- ['all', 'all'],
- ['ai', 'building with ai'],
- ['strategy', 'product strategy'],
- ['delivery', 'end-to-end delivery'],
- ['ui', 'ui design'],
- ['brand', 'brand & business'],
+ ['all', 'all', 'All five projects, from strategy to packaging.'],
+ ['ai', 'building with ai', 'AI as a tool in the process, not the product itself.'],
+ ['strategy', 'product strategy', 'Deciding what to build, and why, before designing it.'],
+ ['delivery', 'end-to-end delivery', 'Taking an idea through launch, customer support, and business decisions.'],
+ ['ui', 'ui design', 'The interface itself: screens, hierarchy, and consistency across mobile and desktop.'],
+ ['brand', 'brand & business', 'Design that has to sell: packaging, listings, pricing, and running the business.'],
 ];
 
 const projects = [
@@ -49,13 +49,17 @@ const matches = (project, category) => category==='all' || project.filters.inclu
 export default function SelectedWork({onOpen,onPointerMove,onPointerLeave,cursorRef}){
  const [active,setActive]=useState('all');
  const visible=projects.filter(project=>matches(project,active));
+ const definition=categories.find(([id])=>id===active)[2];
  return <>
   <div className="selected-work-filters" role="group" aria-label="Filter selected work">
    {categories.map(([id,label])=><button key={id} type="button" aria-pressed={active===id} onClick={()=>setActive(id)}>
     <span className="selected-filter-label">{label} <span className="selected-filter-count">{projects.filter(project=>matches(project,id)).length}</span></span>
    </button>)}
   </div>
-  <p className="sr-only" role="status">{visible.length} {visible.length===1?'project':'projects'}</p>
+  <p className="selected-work-definition" role="status">
+   <span className="sr-only">{visible.length} {visible.length===1?'project':'projects'}. </span>
+   {definition}
+  </p>
   <div className="selected-work-grid" data-filtered={active!=='all'}>
    {visible.map(project=><article key={project.id} className="selected-project" aria-labelledby={'project-title-'+project.id} data-project={project.id} data-narrow={project.narrow||undefined}
     onPointerMove={event=>{
