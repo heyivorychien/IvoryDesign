@@ -1,0 +1,30 @@
+{
+  "name": "ivory-portfolio-components",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4180",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.0",
+    "clsx": "^2.1.1",
+    "motion": "^14.10.1",
+    "pulsoicon-react": "6.0.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwind-merge": "^3.7.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.0",
+    "@tailwindcss/vite": "^4.0.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.0.0"
+  },
+  "packageManager": "pnpm@11.25.0",
+  "exports": {
+    ".": "./src/components.jsx",
+    "./styles.css": "./src/styles.css"
+  }
+}

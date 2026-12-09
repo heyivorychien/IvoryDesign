@@ -1,0 +1,33 @@
+{
+  "checks": [
+    {
+      "name": "Both supplied logo assets load",
+      "pass": true
+    },
+    {
+      "name": "Logo hover state is visible",
+      "pass": true
+    },
+    {
+      "name": "About hover shows inner outline",
+      "pass": true
+    },
+    {
+      "name": "Phone has no overflow",
+      "pass": true
+    },
+    {
+      "name": "Mobile menu opens",
+      "pass": true
+    },
+    {
+      "name": "Escape restores menu trigger focus",
+      "pass": true
+    },
+    {
+      "name": "No browser errors",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

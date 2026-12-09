@@ -1,0 +1,23 @@
+{
+  "results": [
+    {
+      "theme": "light",
+      "fill": "rgb(255, 53, 0)",
+      "weight": "500",
+      "size": "24px",
+      "pill": "matrix(0.994522, -0.104528, 0.104528, 0.994522, -48, 0)",
+      "icon": "matrix(1, 0, 0, 1, 152, 0)",
+      "stableTarget": true
+    },
+    {
+      "theme": "dark",
+      "fill": "rgb(255, 53, 0)",
+      "weight": "500",
+      "size": "24px",
+      "pill": "matrix(0.994522, -0.104528, 0.104528, 0.994522, -48, 0)",
+      "icon": "matrix(1, 0, 0, 1, 152, 0)",
+      "stableTarget": true
+    }
+  ],
+  "reducedMotion": true
+}

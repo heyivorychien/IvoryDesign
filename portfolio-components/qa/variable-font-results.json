@@ -1,0 +1,49 @@
+{
+  "checks": [
+    {
+      "name": "Resting labels use Medium",
+      "pass": true
+    },
+    {
+      "name": "Hover animates letter weights",
+      "pass": true
+    },
+    {
+      "name": "Hover settles at Bold",
+      "pass": true
+    },
+    {
+      "name": "Label text never scrambles",
+      "pass": true
+    },
+    {
+      "name": "Target geometry remains stable",
+      "pass": true
+    },
+    {
+      "name": "Accessible name remains stable",
+      "pass": true
+    },
+    {
+      "name": "Pointer exit restores Medium",
+      "pass": true
+    },
+    {
+      "name": "Keyboard focus animates letters",
+      "pass": true
+    },
+    {
+      "name": "Live reduced motion restores Medium",
+      "pass": true
+    },
+    {
+      "name": "Disabled label stays static",
+      "pass": true
+    },
+    {
+      "name": "No browser errors",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

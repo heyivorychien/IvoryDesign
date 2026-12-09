@@ -1,0 +1,61 @@
+{
+  "checks": [
+    {
+      "name": "Home and new navigation render",
+      "pass": true
+    },
+    {
+      "name": "Portfolio switches to dark theme",
+      "pass": true
+    },
+    {
+      "name": "Onboarding radio options available",
+      "pass": true
+    },
+    {
+      "name": "Radio selection works",
+      "pass": true
+    },
+    {
+      "name": "Work opens with existing imagery",
+      "pass": true
+    },
+    {
+      "name": "Unprovided case study link stays disabled",
+      "pass": true
+    },
+    {
+      "name": "Work Escape returns to the story",
+      "pass": true
+    },
+    {
+      "name": "Logo returns to completed home",
+      "pass": true
+    },
+    {
+      "name": "Mobile navigation opens",
+      "pass": true
+    },
+    {
+      "name": "Mobile Escape restores trigger focus",
+      "pass": true
+    },
+    {
+      "name": "Phone has no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "Reduced motion exposes onboarding in normal flow",
+      "pass": true
+    },
+    {
+      "name": "Reduced-motion content has no horizontal overflow",
+      "pass": true
+    },
+    {
+      "name": "No browser exceptions",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

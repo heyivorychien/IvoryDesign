@@ -1,0 +1,27 @@
+{
+  "status": "figma-update-managed-by-user",
+  "reference": "Screenshot 2026-11-06 at 15.40.15.png",
+  "request": {
+    "style": "Single minimal solid capsule, no split-circle/tilt/bounce",
+    "light": {
+      "fill": "#08080B",
+      "hover": "#29292D",
+      "pressed": "#000000",
+      "text": "#FFFFFF",
+      "focus": "#242428"
+    },
+    "dark": {
+      "fill": "#F5F5F6",
+      "hover": "#DEDEE0",
+      "pressed": "#C7C7CC",
+      "text": "#101012",
+      "focus": "#EDEDF0"
+    },
+    "font": "Manrope Medium 500 / 15px / 24px / tracking -1%",
+    "height": 48,
+    "paddingHorizontal": 24,
+    "radius": 999,
+    "brandAccent": "#FF3500"
+  },
+  "reactImplementation": "completed and browser-verified"
+}

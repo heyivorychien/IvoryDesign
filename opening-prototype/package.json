@@ -1,0 +1,31 @@
+{
+  "name": "opening-prototype",
+  "version": "1.0.0",
+  "description": "Preview: http://localhost:4173/",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "vite build",
+    "dev": "vite --host 0.0.0.0 --port 4173"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@gsap/react": "^2.1.2",
+    "bot-avatars": "0.2.2",
+    "gsap": "^3.15.1",
+    "ivory-portfolio-components": "file:../portfolio-components",
+    "lenis": "1.3.27",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.3.5"
+  }
+}

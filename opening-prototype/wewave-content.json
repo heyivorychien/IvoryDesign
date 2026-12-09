@@ -1,0 +1,161 @@
+{
+  "sections": [
+    {
+      "section": "data-name=\"1 min version\"",
+      "texts": [
+        "I turned a set of UI screenshots into one cohesive product",
+        "WeWave finds stocks by matching their charts to a price pattern you draw.\n\nWhen I joined WeWave, the UI existed as a set of screenshots. I built its first design system and used it to bring the mobile and desktop interfaces together.",
+        "Role",
+        "Product Designer",
+        "Timeline",
+        "2021-2022 / 17 months",
+        "Team",
+        "Adwin Jahn / Founder, Dev",
+        "Eugene Jahn / Co-Founder, Dev",
+        "Aid Idrizovic / Dev",
+        "(me) Ivory Chien / Product Designer",
+        "Yetta Jiang / Product Designer",
+        "Sara Valenzuela / Marketing",
+        "Iris Lin / PM",
+        "Tai-Shain Pei / QA",
+        "Eddie  / Business",
+        "image placeholder",
+        "image placeholder"
+      ]
+    },
+    {
+      "section": "data-name=\"the problem\"",
+      "texts": [
+        "The problem",
+        "Weak visual hierarchy",
+        "Charts, stock data, and filters competed for attention. Headings and key metrics were hard to pick out from the surrounding text.",
+        "Different styles on mobile and desktop",
+        "Mobile and desktop used different accent colors, navigation styles, buttons, cards, and spacing.",
+        "Crowded charts and tables",
+        "Small labels and tightly packed tables made stock data hard to read. On mobile, charts and controls competed for space. On desktop, there was little separation between groups of data."
+      ]
+    },
+    {
+      "section": "data-name=\"solution 01\"",
+      "texts": [
+        "Solution 01",
+        "From NextWave to WeWave",
+        "For our original name, NextWave, I drew a logo that combined N and W. The shape came from a double bottom, a chart pattern that can signal the end of a downtrend.",
+        "New name and logo",
+        "Trademark concerns meant we had to change the name. We kept the logo concept and brainstormed new names. I proposed WeWave, and the team voted for it.",
+        "“We” suggested community. “Wave” kept the sense of movement from the original name."
+      ]
+    },
+    {
+      "section": "data-name=\"solution 02\"",
+      "texts": [
+        "Solution 02",
+        "The design system",
+        "I set shared rules for color, type, icons, and components across mobile and desktop. That gave us a consistent way to present dense stock data and a set of components to build on as we added features."
+      ]
+    },
+    {
+      "section": "data-name=\"solution 03\"",
+      "texts": [
+        "Solution 03",
+        "MVP-A launched",
+        "We launched the first version within a few months.",
+        "Mvp-a / Mobile",
+        "Mvp-a / Desktop"
+      ]
+    },
+    {
+      "section": "data-name=\"solution 04\"",
+      "texts": [
+        "Solution 04",
+        "Why we shifted our focus to desktop",
+        "We tested MVP-A with more than 10 people and looked at how competing products handled technical analysis.",
+        "Participants liked drawing a pattern to find stocks. Once they found a match, they wanted more data and technical analysis, so we expanded each stock’s detail page.",
+        "We started with mobile because we thought people would search for stocks there. In interviews, participants told us they preferred monitoring the market on desktop, where they could open several windows and compare data side by side. We shifted our design focus to desktop.",
+        "Mvp-a / Mobile",
+        "Card design",
+        "We standardized the way we displayed charts and labels across different stock cards."
+      ]
+    },
+    {
+      "section": "data-name=\"shipped\"",
+      "texts": [
+        "Shipped",
+        "The outcome",
+        "WeWave launched in 2021 with free and paid plans. The mobile and desktop interfaces shared a design system, and stock detail pages included more data and technical analysis."
+      ]
+    },
+    {
+      "section": "data-name=\"reflection\"",
+      "texts": [
+        "Reflection",
+        "What I’d change in the design system",
+        "WeWave was my first UI/UX project. I’m proud I got to work with engineers, project managers, and marketing from those first screenshots through launch.",
+        "When I pulled the screens together for this case study, I noticed details I’d missed. The colors and type were consistent, but the gaps between elements, card sizes, and corner radii varied from screen to screen.",
+        "If I were starting over, I’d define shared spacing, card sizes, and corner radii at the start and check them across both mobile and desktop."
+      ]
+    }
+  ],
+  "assets": {
+    "imgWewaveCover1": {
+      "src": "/assets/wewave/a42b5.png",
+      "width": 65536,
+      "height": 4293001688
+    },
+    "imgSection111": {
+      "src": "/assets/wewave/27113.png",
+      "width": 3030,
+      "height": 1624
+    },
+    "imgSection131": {
+      "src": "/assets/wewave/5e7b5.png",
+      "width": 3380,
+      "height": 1624
+    },
+    "imgSection121": {
+      "src": "/assets/wewave/6bad1.png",
+      "width": 3380,
+      "height": 1624
+    },
+    "imgLogosketch1": {
+      "src": "/assets/wewave/5ef1c.png",
+      "width": 1180,
+      "height": 1484
+    },
+    "imgWewaveLogo21": {
+      "src": "/assets/wewave/1ecbb.png",
+      "width": 2400,
+      "height": 1800
+    },
+    "imgWewaveDesignSystem2": {
+      "src": "/assets/wewave/3f9a0.png",
+      "width": 2400,
+      "height": 1558
+    },
+    "imgMvpAMobile1": {
+      "src": "/assets/wewave/77872.png",
+      "width": 1366,
+      "height": 1652
+    },
+    "imgMvpADesk1": {
+      "src": "/assets/wewave/db86c.png",
+      "width": 1318,
+      "height": 2956
+    },
+    "imgWewaveDesignSystem12": {
+      "src": "/assets/wewave/91195.png",
+      "width": 2400,
+      "height": 2420
+    },
+    "imgOutcome2": {
+      "src": "/assets/wewave/3301b.png",
+      "width": 2749,
+      "height": 2013
+    },
+    "imgTeam1": {
+      "src": "/assets/wewave/e427e.png",
+      "width": 4096,
+      "height": 1582
+    }
+  }
+}

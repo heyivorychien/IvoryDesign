@@ -1,0 +1,65 @@
+{
+  "checks": [
+    {
+      "name": "Light theme starts correctly",
+      "pass": true
+    },
+    {
+      "name": "Theme toggle updates pressed state",
+      "pass": true
+    },
+    {
+      "name": "Theme persists after reload",
+      "pass": true
+    },
+    {
+      "name": "Native radio is selected",
+      "pass": true
+    },
+    {
+      "name": "Selected radio has a visible dot",
+      "pass": true
+    },
+    {
+      "name": "Arrow key selects the next radio only",
+      "pass": true
+    },
+    {
+      "name": "Loading prevents repeat submission",
+      "pass": true
+    },
+    {
+      "name": "Mobile has no page overflow",
+      "pass": true
+    },
+    {
+      "name": "Mobile navigation opens",
+      "pass": true
+    },
+    {
+      "name": "Escape closes and returns focus",
+      "pass": true
+    },
+    {
+      "name": "Tablet has no page overflow",
+      "pass": true
+    },
+    {
+      "name": "Minimal button keeps label still",
+      "pass": true
+    },
+    {
+      "name": "Reduced motion removes translation",
+      "pass": true
+    },
+    {
+      "name": "Keyboard focus has visible outline",
+      "pass": true
+    },
+    {
+      "name": "No browser errors",
+      "pass": true
+    }
+  ],
+  "errors": []
+}
