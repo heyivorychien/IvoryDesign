@@ -14,7 +14,6 @@ import portfolioTokens from '../portfolio-components/tokens.json';
 import {TopNav,Icon,HoverText} from 'ivory-portfolio-components';
 import './seesaw.css';
 import './portfolio-ui.css';
-import WeWaveCaseStudy from './WeWaveCaseStudy';
 
 gsap.registerPlugin(useGSAP,ScrollTrigger,ScrollSmoother);
 
@@ -175,7 +174,7 @@ function PortfolioFooter({theme,onThemeChange,muted,onToggleSound}){
  </div>;
 }
 
-const MAGNETIC_LABELS='.portfolio-header a.nav-link, .home-brand-role, .home-theme-toggle, .portfolio-contact-links a, .selected-project, .selected-work-filters button, .wordmark-letter-target';
+const MAGNETIC_LABELS='.portfolio-header a.nav-link, .home-brand-role, .home-theme-toggle, .portfolio-contact-links a, .selected-project, .selected-work-toolbar button, .wordmark-letter-target';
 
 function useMagneticLabels(scope){
  useEffect(()=>{
@@ -379,18 +378,8 @@ export default function SeesawOpening(){
 
 
  useMagneticLabels(scope);
- const selectedWorkHint=useRef(null);
  const workCursor=useRef(null),smoothWrapper=useRef(null),smoothContent=useRef(null),smoother=useRef(null);
  const [introReady,setIntroReady]=useState(false);
- const [changingPage,setChangingPage]=useState(false);
- const transitionTimers=useRef([]);
- const transitionPage=callback=>{
-  if(transitionTimers.current.length)return;
-  setChangingPage(true);
-  transitionTimers.current=[setTimeout(callback,120),setTimeout(()=>{setChangingPage(false);transitionTimers.current=[];},420)];
- };
- useEffect(()=>()=>transitionTimers.current.forEach(clearTimeout),[]);
- const [work,setWork]=useState(false);
  useEffect(()=>{
   const motion=matchMedia('(prefers-reduced-motion:no-preference) and (pointer:fine)');
   const destroy=()=>{
@@ -406,7 +395,7 @@ export default function SeesawOpening(){
     smooth:.75,
     smoothTouch:false,
    });
-   if(aboutDialog.current.open||scope.current.classList.contains('showing-work')){
+   if(aboutDialog.current.open){
     smoother.current.paused(true);
    }
   };
@@ -414,9 +403,6 @@ export default function SeesawOpening(){
   motion.addEventListener('change',sync);
   return()=>{motion.removeEventListener('change',sync);destroy();};
  },[]);
- useEffect(()=>{
-  smoother.current?.paused(Boolean(work)||aboutDialog.current.open);
- },[work]);
  const [heroInView,setHeroInView]=useState(true);
  useEffect(()=>{
   const hero=scope.current.querySelector('#home-scroll');
@@ -441,8 +427,6 @@ export default function SeesawOpening(){
   transition.finished.catch(()=>{}).finally(()=>{delete root.dataset.themeTransition;themeTransition.current=false;});
  };
  useEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem('ivory-theme',theme)}catch{}},[theme]);
- useEffect(()=>{if(!work)return;const escape=event=>{if(event.key==='Escape'){setWork(false);requestAnimationFrame(()=>document.querySelector('.portfolio-header a[href="#work"]')?.focus())}};window.addEventListener('keydown',escape);return()=>window.removeEventListener('keydown',escape)},[work]);
- useEffect(()=>{if(!work)return;const saved=document.body.style.overflow;document.body.style.overflow='hidden';scope.current.querySelector('#work-title')?.focus({preventScroll:true});return()=>{document.body.style.overflow=saved;};},[work]);
  useGSAP((context,contextSafe)=>{
   const root=scope.current,$=s=>root.querySelector(s);
   const homeButton=document.querySelector('.portfolio-header');
@@ -555,8 +539,8 @@ export default function SeesawOpening(){
    }
   });
   actions.current={
-   home:()=>{flushSync(()=>setWork(false));goHome();},
-   work:page=>{if(page){transitionPage(()=>setWork(page));return;}flushSync(()=>setWork(false));goToWork(true);},
+   home:goHome,
+   work:()=>goToWork(true),
    bounce:contextSafe(id=>{
     const dot=$('#'+id);if(!dot||dot.style.opacity!=='1'||reduce.matches)return;
     // Finish each hop before accepting another click; native transforms avoid
@@ -574,7 +558,7 @@ export default function SeesawOpening(){
     reduce.addEventListener('change',stopOnReduce);
     animation.finished.catch(()=>{}).finally(()=>reduce.removeEventListener('change',stopOnReduce));
    }),
-   replay:contextSafe(()=>{if(reduce.matches){goHome();return;}setWork(false);if(smoother.current){smoother.current.paused(false).scrollTo(0,false);}else window.scrollTo({top:0,behavior:'instant'});paused=false;intro.restart();}),
+   replay:contextSafe(()=>{if(reduce.matches){goHome();return;}if(smoother.current){smoother.current.paused(false).scrollTo(0,false);}else window.scrollTo({top:0,behavior:'instant'});paused=false;intro.restart();}),
    pause:()=>{if(reduce.matches)return;paused=!paused;intro.paused(paused);},
    seek:value=>{if(reduce.matches)return;paused=true;intro.pause().time(value);render();},
    skip:contextSafe(finishHome),
@@ -608,24 +592,23 @@ export default function SeesawOpening(){
        {transform:'translateY(0)'}
       ],{duration:360});
      };
- return <div ref={scope} style={portfolioTypeStyles} className={'portfolio-story'+(work?' showing-work':'')}>
+ return <div ref={scope} style={portfolioTypeStyles} className="portfolio-story">
   <InkPointer/>
-  {!work&&createPortal(<DotField/>,document.body)}
-  {changingPage&&<div className="page-transition-loader" role="status" aria-label="Changing page"><span className="sr-only">Changing page</span><div className="preload-dots">{[0,1,2].map(index=><span key={index} aria-hidden="true" style={{animationDelay:`${-.3+index*.15}s`}}/>)}</div></div>}
+  {createPortal(<DotField/>,document.body)}
   <a className="portfolio-skip" href="#home-stage" onClick={event=>{event.preventDefault();actions.current?.home()}}>Skip to content</a>
-  <div className="portfolio-header"><TopNav inlineMobile brandContent={<span className="portfolio-brand-text">ivorychien</span>} brandLinkProps={{onPointerEnter:moveHomeHint,onPointerMove:moveHomeHint,onPointerLeave:hideHomeHint}} homeHref="#home" onHome={event=>{event.preventDefault();hideHomeHint();actions.current?.home()}} onNavigate={(item,event)=>{event.preventDefault();if(item.href==='#work'){hideWorkHint();actions.current?.work();}else actions.current?.home();}} items={[{label:'Work',href:'#work',current:!!work,linkProps:{onPointerEnter:moveWorkHint,onPointerMove:moveWorkHint,onPointerLeave:hideWorkHint}},{label:'Resume',allowDisabledHover:true,linkProps:{'data-resume-link':true,title:undefined,onPointerEnter:moveResumeHint,onPointerMove:moveResumeHint,onPointerLeave:hideResumeHint}}]}/></div>
+  <div className="portfolio-header"><TopNav inlineMobile brandContent={<span className="portfolio-brand-text">ivorychien</span>} brandLinkProps={{onPointerEnter:moveHomeHint,onPointerMove:moveHomeHint,onPointerLeave:hideHomeHint}} homeHref="#home" onHome={event=>{event.preventDefault();hideHomeHint();actions.current?.home()}} onNavigate={(item,event)=>{event.preventDefault();if(item.href==='#work'){hideWorkHint();actions.current?.work();}else actions.current?.home();}} items={[{label:'Work',href:'#work',linkProps:{onPointerEnter:moveWorkHint,onPointerMove:moveWorkHint,onPointerLeave:hideWorkHint}},{label:'Resume',allowDisabledHover:true,linkProps:{'data-resume-link':true,title:undefined,onPointerEnter:moveResumeHint,onPointerMove:moveResumeHint,onPointerLeave:hideResumeHint}}]}/></div>
   {introReady&&<button type="button" className="home-brand-role" aria-haspopup="dialog" aria-controls="about-drawer" onPointerEnter={moveAboutHint} onPointerMove={moveAboutHint} onPointerLeave={hideAboutHint} onClick={()=>{hideAboutHint();aboutDialog.current.showModal();smoother.current?.paused(true);}}><HoverText>Product Designer</HoverText></button>}
-  <AboutDrawer dialogRef={aboutDialog} onClose={()=>smoother.current?.paused(Boolean(work))}/>
+  <AboutDrawer dialogRef={aboutDialog} onClose={()=>smoother.current?.paused(false)}/>
   {introReady&&createPortal(<span ref={homeHint} className="about-cursor-hint home-cursor-hint" aria-hidden="true">home</span>,document.body)}
   {introReady&&createPortal(<span ref={workHint} className="about-cursor-hint work-cursor-hint" aria-hidden="true">view all work</span>,document.body)}
   {introReady&&createPortal(<span ref={resumeHint} className="about-cursor-hint resume-cursor-hint" aria-hidden="true">PDF format</span>,document.body)}
   {introReady&&createPortal(<span ref={aboutHint} className="about-cursor-hint about-trigger-hint" aria-hidden="true">about me</span>,document.body)}
-  {introReady&&heroInView&&!work&&<div className="portfolio-hero-controls" role="group" aria-label="Hero preferences">
+  {introReady&&heroInView&&<div className="portfolio-hero-controls" role="group" aria-label="Hero preferences">
    <PortfolioFooter theme={theme} onThemeChange={changeTheme} muted={muted} onToggleSound={toggleMute}/>
    <PortfolioLanguage/>
   </div>}
   <div ref={smoothWrapper} id="smooth-wrapper">
-  <main ref={smoothContent} id="story-stage" aria-hidden={!!work} inert={!!work || undefined}>
+  <main ref={smoothContent} id="story-stage">
    <div id="home-scroll"><section id="home-stage" aria-label="Ivory Chien — home" tabIndex="-1">
     {introReady&&<HomeIntro/>}
     <div id="wordmark-wrap">
@@ -635,11 +618,8 @@ export default function SeesawOpening(){
    </section>
    </div>
    <section id="work" className="selected-work-section" aria-labelledby="selected-work-title">
-    <h2 id="selected-work-title" tabIndex="-1"
-     onPointerMove={event=>moveCursorHint(event,selectedWorkHint.current)}
-     onPointerLeave={()=>hideCursorHint(selectedWorkHint.current)}>Selected Work</h2>
-    {createPortal(<span ref={selectedWorkHint} className="about-cursor-hint selected-work-hint" aria-hidden="true">I'll suggest a case study to start with.</span>,document.body)}
-    <SelectedWork onOpen={page=>actions.current?.work(page)} cursorRef={workCursor}
+    <h2 id="selected-work-title" tabIndex="-1">Selected Work</h2>
+    <SelectedWork cursorRef={workCursor}
      onPointerMove={event=>moveCursorHint(event,workCursor.current)} onPointerLeave={()=>hideCursorHint(workCursor.current)}/>
    </section>
    <footer className="portfolio-contact-footer">
@@ -655,16 +635,12 @@ export default function SeesawOpening(){
     </div>
     <PortfolioWordmark theme={theme}/>
     <div className="portfolio-footer-bottom">
-     {!work&&<PortfolioFooter theme={theme} onThemeChange={changeTheme} muted={muted} onToggleSound={toggleMute}/>}
+     <PortfolioFooter theme={theme} onThemeChange={changeTheme} muted={muted} onToggleSound={toggleMute}/>
      <PortfolioLanguage/>
     </div>
    </footer>
   </main>
   </div>
-  {work&&<PortfolioFooter theme={theme} onThemeChange={changeTheme} muted={muted} onToggleSound={toggleMute}/>}
-  {work&&<section id="work-view" aria-labelledby="work-title">
-   <DotField/>
-   <WeWaveCaseStudy onBack={()=>setWork(false)}/>
-  </section>}
+
  </div>;
 }
