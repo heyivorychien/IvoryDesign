@@ -1,3 +1,4 @@
+import {AnimatedBorder} from './src/components/ui/animated-border';
 import React, {useLayoutEffect,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Icon} from 'ivory-portfolio-components';
@@ -49,6 +50,70 @@ const toolbarAsset=name=>`url(${import.meta.env.BASE_URL}assets/toolbar/${name}.
 
 const matches = (project, category) => category==='all' || project.filters.includes(category);
 
+const allowsWaterMotion=()=>matchMedia('(prefers-reduced-motion:no-preference)').matches;
+
+function SelectionIndicator(){
+ return <span className="work-selection-layer" aria-hidden="true">
+  <svg className="work-selection-connector"><path/></svg>
+  <span className="work-selection-liquid"/>
+ </span>;
+}
+
+function connectSelection(pill,origin,button){
+ const layer=pill.parentElement;
+ const path=layer.querySelector('path');
+ const target=button.getBoundingClientRect();
+ const direction=Math.sign(target.left+target.width/2-origin.left-origin.width/2);
+ if(!direction)return;
+ const started=performance.now();
+ let frame;
+ const draw=now=>{
+  const progress=Math.min((now-started)/470,1);
+  const track=layer.getBoundingClientRect();
+  const bounds=pill.getBoundingClientRect();
+  const edge=(direction>0?bounds.left+6:bounds.right-6)-track.left;
+  const y=bounds.top+bounds.height/2-track.top;
+  const trail=Math.sin(Math.PI*progress)*Math.min(48,Math.abs(target.left-origin.left)+12);
+  const tip=edge-direction*trail;
+  const shoulder=edge-direction*trail*.38;
+  const radius=bounds.height*.28;
+  const tipRadius=Math.min(radius*.65,trail*.25);
+  path.setAttribute('d',progress<1?`M ${edge} ${y-radius}
+   C ${shoulder} ${y-radius} ${shoulder} ${y-tipRadius} ${tip} ${y-tipRadius}
+   Q ${tip-direction*tipRadius} ${y} ${tip} ${y+tipRadius}
+   C ${shoulder} ${y+tipRadius} ${shoulder} ${y+radius} ${edge} ${y+radius} Z`:'');
+  if(progress<1)frame=requestAnimationFrame(draw);
+ };
+ frame=requestAnimationFrame(draw);
+ return()=>{cancelAnimationFrame(frame);path.removeAttribute('d');};
+}
+
+function useSelectionPill(groupRef,selection){
+ const previous=useRef(null);
+ useLayoutEffect(()=>{
+  const group=groupRef.current;
+  const button=group.querySelector('[aria-pressed="true"]');
+  const move=()=>{
+   const last=group.lastElementChild;
+   group.style.setProperty('--selection-track-width',last.offsetLeft+last.offsetWidth+'px');
+   group.style.setProperty('--selection-left',button.offsetLeft+'px');
+   group.style.setProperty('--selection-top',button.offsetTop+'px');
+   group.style.setProperty('--selection-width',button.offsetWidth+'px');
+   group.style.setProperty('--selection-height',button.offsetHeight+'px');
+  };
+  const pill=group.querySelector('.work-selection-liquid');
+  const origin=pill.getBoundingClientRect();
+  move();
+  const stop=previous.current!==null&&previous.current!==selection&&allowsWaterMotion()
+   ?connectSelection(pill,origin,button):undefined;
+  previous.current=selection;
+  const observer=new ResizeObserver(move);
+  observer.observe(group);
+  group.querySelectorAll('button').forEach(option=>observer.observe(option));
+  return()=>{observer.disconnect();stop?.();};
+ },[groupRef,selection]);
+}
+
 export default function SelectedWork({onPointerMove,onPointerLeave,cursorRef}){
  const [active,setActive]=useState(()=>{
   const filter=new URLSearchParams(location.search).get('focus');
@@ -58,6 +123,9 @@ export default function SelectedWork({onPointerMove,onPointerLeave,cursorRef}){
  const [hover,setHover]=useState(null);
  const [shareStatus,setShareStatus]=useState('');
  const grid=useRef(null);
+ const filters=useRef(null),views=useRef(null);
+ useSelectionPill(filters,active);
+ useSelectionPill(views,view);
  useLayoutEffect(()=>{
   if(view!=='showcase')return;
   const surfaces=Array.from(grid.current.querySelectorAll('.selected-project-surface'));
@@ -86,7 +154,8 @@ export default function SelectedWork({onPointerMove,onPointerLeave,cursorRef}){
  return <>
   <p className="selected-work-intro">Choose one filter. I’ll suggest a case study to start with and say why it matches. Each card states its outcome in one line.</p>
   <div className="selected-work-toolbar">
-   <div className="selected-work-filters" role="group" aria-label="Filter selected work" onScroll={()=>setHover(null)}>
+   <div ref={filters} className="selected-work-filters" role="group" aria-label="Filter selected work" onScroll={()=>setHover(null)}>
+    <SelectionIndicator/>
     {categories.map(([id,label])=><button key={id} type="button" aria-pressed={active===id} onClick={()=>{setActive(id);setHover(null);setShareStatus('');}}
      onPointerEnter={event=>{if(event.pointerType==='mouse')setHover({id,left:event.currentTarget.offsetLeft-event.currentTarget.parentElement.scrollLeft});}}
      onPointerLeave={()=>setHover(null)}
@@ -96,14 +165,15 @@ export default function SelectedWork({onPointerMove,onPointerLeave,cursorRef}){
     </button>)}
    </div>
    <div className="selected-work-actions">
-    <div className="selected-work-views" role="group" aria-label="Selected Work view">
+    <div ref={views} className="selected-work-views" role="group" aria-label="Selected Work view">
+     <SelectionIndicator/>
      {['Showcase','List'].map(label=><button key={label} type="button" aria-label={label} aria-pressed={view===label.toLowerCase()} onClick={()=>setView(label.toLowerCase())}>
-      <span className="work-toolbar-label"><span aria-hidden="true" className="work-view-icon" style={{'--toolbar-icon':toolbarAsset(label.toLowerCase())}}/><span className="work-action-label">{label}</span></span>
+      <span className="work-toolbar-label"><span aria-hidden="true" className="work-view-icon work-action-icon" style={{'--toolbar-icon':toolbarAsset(label.toLowerCase())}}/><span className="work-action-label">{label}</span></span>
      </button>)}
     </div>
     <button className="selected-work-share" type="button" aria-label="Share" onClick={share}>
      <span className="work-toolbar-label">
-      {shareStatus==='Link copied'?<Icon name="check" size={16} animated={false}/>:<span aria-hidden="true" className="work-view-icon" style={{'--toolbar-icon':toolbarAsset('share')}}/>}
+      <span className="work-action-icon">{shareStatus==='Link copied'?<Icon name="check" size={16} animated={false}/>:<span aria-hidden="true" className="work-view-icon" style={{'--toolbar-icon':toolbarAsset('share')}}/>}</span>
       <span className="work-action-label">{shareStatus||'Share'}</span>
      </span>
     </button>
@@ -120,6 +190,7 @@ export default function SelectedWork({onPointerMove,onPointerLeave,cursorRef}){
     data-project={project.id} data-recommended={project.id===recommended||undefined}
     onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
     <div className="selected-project-surface">
+     {project.id===recommended&&<AnimatedBorder/>}
      <header className="selected-project-intro">
       {project.id===recommended&&<p className="selected-project-recommendation">Start here · {project.contribution}</p>}
       <div className="selected-project-heading">

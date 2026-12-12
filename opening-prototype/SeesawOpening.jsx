@@ -223,16 +223,35 @@ function PortfolioLanguage(){
  return <span className="portfolio-language" aria-label="English"><span aria-hidden="true">CN</span> / EN</span>;
 }
 
+const cursorHintPlacements=[
+ {above:false,gap:13},{above:false,gap:17},{above:false,gap:12},
+ {above:true,gap:16},{above:true,gap:12},{above:true,gap:15},
+];
+const cursorHintPositions=new WeakMap();
+
 function moveCursorHint(event,hint){
  if(!hint||event.pointerType!=='mouse'||!matchMedia('(any-hover:hover) and (any-pointer:fine)').matches)return;
  if(hint.hasAttribute('popover')&&!hint.matches(':popover-open'))hint.showPopover();
  const {clientX,clientY}=event;
- const dotRadius=6,gap=8;
- const x=Math.max(0,Math.min(clientX-dotRadius,innerWidth-hint.offsetWidth-8));
- const below=clientY+dotRadius+gap;
- const y=below+hint.offsetHeight<=innerHeight-8
-  ?below:Math.max(8,clientY-dotRadius-gap-hint.offsetHeight);
- hint.style.transform=`translate3d(${x}px,${y}px,0)`;
+ const height=hint.offsetHeight;
+ let entry=cursorHintPositions.get(hint);
+ if(!entry||!hint.hasAttribute('data-visible')||entry.label!==hint.dataset.label){
+  const fits=({above,gap})=>above?clientY-gap-height>=8:clientY+gap+height<=innerHeight-8;
+  const choices=cursorHintPlacements.filter(placement=>fits(placement)&&placement!==entry?.placement);
+  const available=choices.length?choices:cursorHintPlacements;
+  const target=event.target?.closest?.('[data-footer-hint]')??event.currentTarget;
+  const bounds=target?.getBoundingClientRect?.();
+  const position=bounds?.width?(clientX-bounds.left)/bounds.width:.5;
+  const anchor=position<1/3?.18:position>2/3?.82:.5;
+  entry={label:hint.dataset.label,placement:available[Math.floor(Math.random()*available.length)],anchor};
+  cursorHintPositions.set(hint,entry);
+ }
+ const {above,gap}=entry.placement;
+ const width=hint.offsetWidth;
+ const x=Math.max(8,Math.min(clientX-width*entry.anchor,innerWidth-width-8));
+ const aboveY=clientY-gap-height,belowY=clientY+gap;
+ const y=above?(aboveY>=8?aboveY:belowY):(belowY+height<=innerHeight-8?belowY:aboveY);
+ hint.style.transform=`translate3d(${x}px,${Math.max(8,Math.min(y,innerHeight-height-8))}px,0)`;
  hint.dataset.visible='true';
 }
 

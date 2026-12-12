@@ -17,9 +17,13 @@ function pillBridge(point,radius,pill){
  if(distance<1||distance>48)return '';
  const nx=-dy/distance,ny=dx/distance;
  const edge=(fraction,width)=>`${point.x+dx*fraction+nx*width} ${point.y+dy*fraction+ny*width}`;
- const startWidth=radius*.69,endWidth=8;
- return `M ${edge(0,startWidth)} C ${edge(.37,2)} ${edge(.64,3)} ${edge(1,endWidth)}
-  L ${edge(1,-endWidth)} C ${edge(.64,-3)} ${edge(.37,-2)} ${edge(0,-startWidth)} Z`;
+ const startWidth=radius*.86,endWidth=9,waist=Math.min(2.4,radius*.35);
+ return `M ${edge(0,startWidth)}
+  C ${edge(.18,startWidth)} ${edge(.27,waist)} ${edge(.49,waist)}
+  C ${edge(.71,waist)} ${edge(.79,endWidth)} ${edge(1,endWidth)}
+  L ${edge(1,-endWidth)}
+  C ${edge(.79,-endWidth)} ${edge(.71,-waist)} ${edge(.49,-waist)}
+  C ${edge(.27,-waist)} ${edge(.18,-startWidth)} ${edge(0,-startWidth)} Z`;
 }
 
 export default function InkPointer(){
